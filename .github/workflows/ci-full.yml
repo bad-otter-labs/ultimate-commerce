@@ -94,11 +94,18 @@ jobs:
           python3 scripts/check-wordpress-org-package.py "${packages[0]}"
           unzip -t "${packages[0]}" >/dev/null
           test -s "${packages[0]}.sha256"
-      - name: Retain inspected package (not a release)
+          (cd dist-full && sha256sum -c -- *.zip.sha256)
+          bytes=$(wc -c < "${packages[0]}")
+          test "$bytes" -gt 0 && test "$bytes" -le 33554432 || exit 1
+          printf 'Verified Free ZIP at `%s` · %s bytes · SHA-256 `%s`\n' "$(git rev-parse HEAD)" "$bytes" "$first" >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain inspected package for manual review
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ultimate-commerce-free-gate-package
-          path: dist-full/
+          path: |
+            dist-full/*.zip
+            dist-full/*.zip.sha256
           if-no-files-found: error
           retention-days: 7
 
