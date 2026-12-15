@@ -83,4 +83,20 @@ for name in TRUSTED_PUBLISHERS:
             f"{name}: trusted publisher must use isolated GitHub-hosted capacity."
         )
 
+
+# Full Gate always proves the exact bytes. Distribution workflows remain separate.
+full = (WORKFLOWS / "ci-full.yml").read_text()
+package = full.split("\n  package:\n", 1)[1].split("\n  merge-gate:\n", 1)[0]
+for required in (
+    'test "$first" = "$second"',
+    'python3 scripts/check-wordpress-org-package.py',
+    'sha256sum -c -- *.zip.sha256',
+    'GITHUB_STEP_SUMMARY',
+    "if: github.event_name == 'workflow_dispatch'\n        uses: actions/upload-artifact@",
+    'if-no-files-found: error',
+):
+    if required not in package:
+        raise SystemExit(f"Missing Free package verification contract: {required}")
+if 'continue-on-error:' in package or package.count('uses: actions/upload-artifact@') != 1:
+    raise SystemExit('Unexpected Free upload or optional validation.')
 print("Ultimate Commerce public CI trust boundary validated.")
