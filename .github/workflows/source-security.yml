@@ -1,0 +1,91 @@
+name: Source security advisory
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-policy-${{ github.repository }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  security:
+    name: Source security advisory
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Review explicit workflow permissions and credential hygiene
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import base64
+          import binascii
+          import os
+          import re
+          import subprocess
+          import sys
+
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+
+          warnings = set()
+
+          def warn(reason, path, line=None):
+              # Escape untrusted paths and never display source or matched values.
+              key = (reason, path)
+              if key in warnings:
+                  return
+              warnings.add(key)
+              where = ascii(os.fsdecode(path)).replace("%", "%25").replace(":", "%3A")
+              print(f"::warning::{reason} in {where} at {line or 'file level'}")
+
+          for path in git("ls-files", "-z", "--", ".github/workflows/").split(b"\0"):
+              if not re.fullmatch(rb"\.github/workflows/[^/]+\.ya?ml", path):
+                  continue
+              body = git("show", b":" + path)
+              if not re.search(rb"^permissions[ \t]*:", body, re.M):
+                  warn("declare top-level token permissions", path)
+              if re.search(rb"^[ \t]*permissions[ \t]*:[ \t]*['\"]?write-all\b", body, re.M):
+                  warn("grant only specific token permissions", path)
+
+          pattern = (r"\bBasic[[:blank:]]+[A-Za-z0-9+/]+={0,2}|"
+                     r"-----BEGIN (RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----|"
+                     r"\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{80,}\b")
+          result = subprocess.run(
+              ["git", "grep", "--cached", "-I", "-n", "-i", "-z", "-E", "-o", "-e", pattern, "--"],
+              stdout=subprocess.PIPE, check=False)
+          if result.returncode not in (0, 1):
+              sys.exit("Source policy could not inspect the tracked files")
+          records = iter(result.stdout.split(b"\0"))
+          path = next(records)
+          while path:
+              line = int(next(records))
+              value, sep, following = next(records).partition(b"\n")
+              if not sep:
+                  sys.exit("Invalid scan record")
+              if value.lower().startswith(b"basic"):
+                  try:
+                      if b":" in base64.b64decode(value.split()[1], validate=True):
+                          warn("generate Basic headers at runtime", path, line)
+                  except binascii.Error:
+                      pass
+              elif value.startswith(b"-----"):
+                  # A detector or test may mention the PEM marker by itself.
+                  lines = git("show", b":" + path).split(b"\n")
+                  if line < len(lines) and re.fullmatch(rb"[A-Za-z0-9+/]{32,}={0,2}", lines[line].strip()):
+                      warn("remove embedded private key", path, line)
+              else:
+                  warn("remove embedded token", path, line)
+              path = following
+          print(f"Source security review completed with {len(warnings)} advisory finding groups.")
+          PY
