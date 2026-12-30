@@ -435,6 +435,29 @@ Customer profile data is exportable/erasable, object-authorised and useful acros
 
 ---
 
+## Parallel Pro work — Dropshipping and supplier fulfilment
+
+The [architecture decision](docs/adr/0004-supplier-fulfilment.md) permits
+an early read-only audit alongside existing delivery priorities. These
+milestones do not renumber the phases or block a standalone Free release.
+All remain open until their acceptance checks pass.
+
+| Milestone | Evidence required to advance |
+| --- | --- |
+| D1 · Local diagnostics | Pro detects local supplier signals, flags competing order listeners and distinguishes missing evidence. Prove isolation, permissions, bounded reads, safe output, production exclusion and normal Free behaviour with Pro absent. |
+| D2 · Catalogue and costs | Rehearse mapping variations, detecting duplicate imports, reconciling stock ownership and calculating margins without publishing. Share supplier records with phases 9–10. |
+| D3 · Connected suppliers | Verify print-on-demand and connected supplier capabilities independently in sandboxes. Preserve existing writers and demonstrate safe expiry and timeout handling. |
+| D4 · Manual suppliers | Rehearse validated file imports and staff-reviewed handoff with synthetic data. No implied live stock or shipping rate. |
+| D5 · Delivery and checkout | Verify each shipment on classic and Blocks checkout, including postcode changes, expired prices and mixed baskets. Require one rate per package and matching Woo and gateway totals. |
+| D6 · Order handoff | Demonstrate paid-line eligibility, minimum disclosure, duplicate prevention, ambiguous outcomes and recovery before enabling any submission. |
+| D7 · After dispatch | Reconcile partial shipments, tracking, cancellations, refunds and actual cost through the portal and Hub in phases 8–11. |
+| D8 · Additional providers | Require the same capability, failure and removal tests for each new adapter. |
+
+Free changes require a separately documented reusable contract and
+standalone regression coverage. D1 uses existing contracts only.
+
+---
+
 # Phase 9 — Ultimate Commerce Hub foundation
 
 **Goal:** create the staff operational workspace included with Pro, without wp-admin dependency for everyday jobs.

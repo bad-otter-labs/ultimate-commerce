@@ -1371,6 +1371,30 @@ UC is not trying to become a complete ERP. Purchasing exists to support the comm
 
 ---
 
+### 51.1 Dropshipping and supplier fulfilment
+
+Stores can sell their own stock, print-on-demand goods and supplier-dispatched
+products in one WooCommerce catalogue. Pro coordinates who fulfils each
+line, what can ship to the destination and which exceptions need staff
+attention. Replenishment orders in §51 and direct delivery to a customer
+share supplier records but require different approvals and stock movements.
+External referral listings stay outside the transactional catalogue.
+
+Free keeps its public module, security, storefront, cart and account contracts.
+It works independently with normal WooCommerce shipping extensions. Pro owns
+the optional supplier audit, mappings, commercial rules, dispatch coordination
+and Hub workflows. Stores supply their own mappings, territories, margin
+policies and delivery limits. No mandatory carrier, service subscription or
+new public API is required for the first read-only milestone.
+
+Use the [fulfilment decision](docs/adr/0004-supplier-fulfilment.md) for
+package pricing, order isolation and recovery. Availability (§64) must
+distinguish sellable stock from evidence of a deliverable route. Apply that
+distinction to bundles, recommendations, restored carts and delivery messages.
+Use Woo fulfilments where available for item quantities and tracking.
+
+---
+
 ## 52. Stock Intelligence
 
 Move beyond `stock < 5`.
@@ -1696,7 +1720,9 @@ Expected provider families include:
 - `NotificationProvider`
 - `AnalyticsProvider`
 - `RecommendationProvider`
-- future supplier/feed providers where justified
+- supplier adapters declaring independent catalogue, stock, quote, dispatch,
+  cancellation and tracking capabilities
+- optional merchant shipping integrations through Woo package rates
 
 Provider adapters translate external vocabulary/errors into UC concepts.
 
