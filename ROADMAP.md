@@ -445,7 +445,7 @@ All remain open until their acceptance checks pass.
 | Milestone | Evidence required to advance |
 | --- | --- |
 | D1 · Local diagnostics | Pro detects local supplier signals, flags competing order listeners and distinguishes missing evidence. Prove isolation, permissions, bounded reads, safe output, production exclusion and normal Free behaviour with Pro absent. |
-| D2 · Catalogue and costs | Rehearse mapping variations, detecting duplicate imports, reconciling stock ownership and calculating margins without publishing. Share supplier records with phases 9–10. |
+| D2 · Catalogue and costs | Rehearse mapping variations, detecting duplicate imports, reconciling stock ownership and calculating [contribution margins](#shared-profitability-calculations) without publishing. Share supplier records with phases 9–10. |
 | D3 · Connected suppliers | Verify print-on-demand and connected supplier capabilities independently in sandboxes. Preserve existing writers and demonstrate safe expiry and timeout handling. |
 | D4 · Manual suppliers | Rehearse validated file imports and staff-reviewed handoff with synthetic data. No implied live stock or shipping rate. |
 | D5 · Delivery and checkout | Verify each shipment on classic and Blocks checkout, including postcode changes, expired prices and mixed baskets. Require one rate per package and matching Woo and gateway totals. |
@@ -660,6 +660,23 @@ Examples:
 - return/fit insight
 - stock movement/shrinkage
 - campaign/collection performance
+
+### Shared profitability calculations
+
+[ADR 0005](docs/adr/0005-shared-profitability.md) proposes one Pro
+contribution calculation. Keep dropshipping, Creator Referrals and Customer
+Photos independently selectable. No Free runtime work is required.
+
+- Before costing offers, agree the ex-tax retained revenue basis, minor-unit
+  allocation, evidence quality and cost permissions. Test mixed shipments,
+  a partial refund, a negative result and a missing cost.
+- In D2, D5 and D7 compare estimated supplier and carrier costs with actual
+  costs. In the creator and photo work reconcile commission reversals and
+  separate promised rewards from discounts redeemed on later orders.
+- In Phase 12, verify order and cohort totals by currency, all eight module
+  combinations and removal of Pro. Reject duplicate deductions and keep private
+  costs out of public responses. Free checkout and order totals must stay
+  identical with every combination.
 
 ## Exit gate
 

@@ -1588,6 +1588,26 @@ Hub reporting may include:
 
 Staff analytics should be used for operational accountability, not covert surveillance. Merchants should understand what staff activity is logged.
 
+### 60.1 Shared profitability calculations
+
+Stores need to know what an order contributed after fulfilment, partner
+commission and customer incentives. [ADR 0005](docs/adr/0005-shared-profitability.md)
+proposes one read-only calculation in Pro analytics for three independently
+optional modules. Supplier fulfilment provides product and delivery costs.
+Creator Referrals provides earned commission. Customer Photos identifies
+reward exposure and attributable costs.
+
+**Order contribution** equals retained merchandise and delivery revenue
+excluding tax, less net goods, fulfilment, payment, return, commission and
+programme costs. Count discounts and refunds once. Contribution margin is
+contribution divided by positive retained revenue. Keep estimates, open
+commitments and reconciled amounts distinct. Mark missing required costs
+as incomplete.
+
+Free continues to work alone. It provides public extension points and
+permissions. The calculation adds no checkout adjustment, paid code,
+merchant costs or new public API to Free.
+
 ---
 
 # PART H — PRO: AUTOMATE
